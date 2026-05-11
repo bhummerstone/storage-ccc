@@ -288,7 +288,7 @@ SCOPE="/subscriptions/<subscription-id>"
 # SCOPE="/providers/Microsoft.Management/managementGroups/<mg-name>"
 
 # Deploy each policy definition
-for file in policies/policy-definitions/*.json; do
+for file in policy-definitions/*.json; do
   name=$(basename "$file" .json)
   az policy definition create \
     --name "$name" \
@@ -327,7 +327,7 @@ az policy assignment create \
 $scope = "/subscriptions/<subscription-id>"
 
 # Deploy each policy definition
-Get-ChildItem -Path "policies/policy-definitions/*.json" | ForEach-Object {
+Get-ChildItem -Path "policy-definitions/*.json" | ForEach-Object {
     $policy = Get-Content $_.FullName | ConvertFrom-Json
     New-AzPolicyDefinition `
         -Name $_.BaseName `

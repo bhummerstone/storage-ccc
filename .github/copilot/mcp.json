@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "mcp-ccc": {
+      "command": "node",
+      "args": ["C:\\Users\\benhu\\projects\\storage-ccc\\mcp-ccc\\dist\\index.js"]
+    }
+  }
+}
