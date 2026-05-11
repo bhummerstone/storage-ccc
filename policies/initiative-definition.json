@@ -1,0 +1,167 @@
+{
+  "properties": {
+    "displayName": "FINOS CCC Object Storage Controls for Azure Blob Storage",
+    "description": "Implements FINOS Common Cloud Controls (CCC) Object Storage security controls for Azure Blob Storage accounts. This initiative enforces encryption, network access restrictions, logging, data protection, and access management controls as defined in the CCC.ObjStor DEV specification (https://ccc.finos.org/ccc/CCC.ObjStor/DEV). Some CCC controls cannot be fully enforced by Azure Policy alone and require supplementary measures documented in the accompanying README.",
+    "metadata": {
+      "version": "1.0.0",
+      "category": "Storage",
+      "source": "FINOS Common Cloud Controls (CCC)",
+      "specificationUrl": "https://ccc.finos.org/ccc/CCC.ObjStor/DEV"
+    },
+    "parameters": {
+      "allowedLocations": {
+        "type": "Array",
+        "metadata": {
+          "displayName": "Allowed Locations",
+          "description": "List of Azure regions where storage accounts may be deployed",
+          "strongType": "location"
+        }
+      },
+      "logAnalyticsWorkspaceId": {
+        "type": "String",
+        "metadata": {
+          "displayName": "Log Analytics Workspace ID",
+          "description": "Resource ID of the Log Analytics workspace for diagnostic logs. Leave empty to accept any workspace."
+        },
+        "defaultValue": ""
+      },
+      "allowedSkus": {
+        "type": "Array",
+        "metadata": {
+          "displayName": "Allowed Storage SKUs",
+          "description": "Allowed storage SKU names for replication control"
+        },
+        "defaultValue": [
+          "Standard_LRS",
+          "Standard_ZRS",
+          "Premium_LRS",
+          "Premium_ZRS"
+        ]
+      },
+      "immutabilityMinRetentionDays": {
+        "type": "Integer",
+        "metadata": {
+          "displayName": "Immutability Minimum Retention (Days)",
+          "description": "Minimum retention period for account-level immutability"
+        },
+        "defaultValue": 30
+      },
+      "softDeleteMinRetentionDays": {
+        "type": "Integer",
+        "metadata": {
+          "displayName": "Soft-Delete Minimum Retention (Days)",
+          "description": "Minimum retention period for blob soft-delete"
+        },
+        "defaultValue": 14
+      },
+      "containerSoftDeleteMinRetentionDays": {
+        "type": "Integer",
+        "metadata": {
+          "displayName": "Container Soft-Delete Minimum Retention (Days)",
+          "description": "Minimum retention period for container soft-delete"
+        },
+        "defaultValue": 7
+      }
+    },
+    "policyDefinitions": [
+      {
+        "policyDefinitionReferenceId": "CCC_Core_CN01_HTTPS_TLS",
+        "policyDefinitionId": "${policyDefinitionScope}/providers/Microsoft.Authorization/policyDefinitions/ccc-core-cn01-enforce-https-tls",
+        "parameters": {
+          "effect": { "value": "Deny" },
+          "minimumTlsVersion": { "value": "TLS1_2" }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "CCC_Core_CN02_EncryptionAtRest",
+        "policyDefinitionId": "${policyDefinitionScope}/providers/Microsoft.Authorization/policyDefinitions/ccc-core-cn02-encryption-at-rest",
+        "parameters": {
+          "effect": { "value": "Deny" }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "CCC_Core_CN04_DiagnosticSettings",
+        "policyDefinitionId": "${policyDefinitionScope}/providers/Microsoft.Authorization/policyDefinitions/ccc-core-cn04-diagnostic-settings",
+        "parameters": {
+          "effect": { "value": "AuditIfNotExists" }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "CCC_Core_CN05_NetworkAccess",
+        "policyDefinitionId": "${policyDefinitionScope}/providers/Microsoft.Authorization/policyDefinitions/ccc-core-cn05-network-access",
+        "parameters": {
+          "effect": { "value": "Deny" }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "CCC_Core_CN06_AllowedLocations",
+        "policyDefinitionId": "${policyDefinitionScope}/providers/Microsoft.Authorization/policyDefinitions/ccc-core-cn06-allowed-locations",
+        "parameters": {
+          "effect": { "value": "Deny" },
+          "allowedLocations": { "value": "[parameters('allowedLocations')]" }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "CCC_Core_CN09_LogIntegrity",
+        "policyDefinitionId": "${policyDefinitionScope}/providers/Microsoft.Authorization/policyDefinitions/ccc-core-cn09-log-integrity",
+        "parameters": {
+          "effect": { "value": "AuditIfNotExists" },
+          "logAnalyticsWorkspaceId": { "value": "[parameters('logAnalyticsWorkspaceId')]" }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "CCC_Core_CN10_ReplicationRestriction",
+        "policyDefinitionId": "${policyDefinitionScope}/providers/Microsoft.Authorization/policyDefinitions/ccc-core-cn10-replication-restriction",
+        "parameters": {
+          "effect": { "value": "Deny" },
+          "allowedSkus": { "value": "[parameters('allowedSkus')]" }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "CCC_ObjStor_CN01_CMKEncryption",
+        "policyDefinitionId": "${policyDefinitionScope}/providers/Microsoft.Authorization/policyDefinitions/ccc-objstor-cn01-cmk-encryption",
+        "parameters": {
+          "effect": { "value": "Deny" }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "CCC_ObjStor_CN02_UniformAccess",
+        "policyDefinitionId": "${policyDefinitionScope}/providers/Microsoft.Authorization/policyDefinitions/ccc-objstor-cn02-uniform-access",
+        "parameters": {
+          "effect": { "value": "Deny" }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "CCC_ObjStor_CN03_DeletionProtection",
+        "policyDefinitionId": "${policyDefinitionScope}/providers/Microsoft.Authorization/policyDefinitions/ccc-objstor-cn03-deletion-protection",
+        "parameters": {
+          "effect": { "value": "AuditIfNotExists" },
+          "minRetentionDays": { "value": "[parameters('containerSoftDeleteMinRetentionDays')]" }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "CCC_ObjStor_CN04_Immutability",
+        "policyDefinitionId": "${policyDefinitionScope}/providers/Microsoft.Authorization/policyDefinitions/ccc-objstor-cn04-immutability",
+        "parameters": {
+          "effect": { "value": "Deny" },
+          "minRetentionDays": { "value": "[parameters('immutabilityMinRetentionDays')]" }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "CCC_ObjStor_CN05_Versioning",
+        "policyDefinitionId": "${policyDefinitionScope}/providers/Microsoft.Authorization/policyDefinitions/ccc-objstor-cn05-versioning",
+        "parameters": {
+          "effect": { "value": "AuditIfNotExists" }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "CCC_ObjStor_CN07_SoftDelete",
+        "policyDefinitionId": "${policyDefinitionScope}/providers/Microsoft.Authorization/policyDefinitions/ccc-objstor-cn07-soft-delete",
+        "parameters": {
+          "effect": { "value": "AuditIfNotExists" },
+          "minRetentionDays": { "value": "[parameters('softDeleteMinRetentionDays')]" }
+        }
+      }
+    ]
+  }
+}

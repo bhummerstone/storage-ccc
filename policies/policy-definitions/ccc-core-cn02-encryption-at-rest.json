@@ -1,0 +1,43 @@
+{
+  "properties": {
+    "displayName": "CCC.Core.CN02 - Storage accounts must use infrastructure double encryption",
+    "description": "Audits that storage accounts have infrastructure encryption (double encryption) enabled for data at rest. Azure Storage always encrypts data at rest with SSE; this policy additionally requires infrastructure-level encryption for defence-in-depth. Maps to FINOS CCC control CCC.Core.CN02 (Encrypt Data for Storage). Note: Infrastructure encryption must be enabled at account creation and cannot be changed afterwards.",
+    "metadata": {
+      "version": "1.0.0",
+      "category": "Storage",
+      "cccControl": "CCC.Core.CN02",
+      "cccTitle": "Encrypt Data for Storage",
+      "cccFamily": "Data",
+      "cccThreats": ["CCC.Core.TH01"]
+    },
+    "mode": "Indexed",
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "metadata": {
+          "displayName": "Effect",
+          "description": "Deny or Audit non-compliant resources"
+        },
+        "allowedValues": ["Deny", "Audit", "Disabled"],
+        "defaultValue": "Deny"
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.Storage/storageAccounts"
+          },
+          {
+            "field": "Microsoft.Storage/storageAccounts/encryption.requireInfrastructureEncryption",
+            "notEquals": true
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

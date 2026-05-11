@@ -1,0 +1,60 @@
+{
+  "properties": {
+    "displayName": "CCC.ObjStor.CN03 - Storage accounts must have container soft-delete enabled for deletion protection",
+    "description": "Audits that storage accounts have container soft-delete enabled with a minimum retention period, providing recoverability after deletion. Maps to FINOS CCC control CCC.ObjStor.CN03 (Prevent Bucket Deletion Through Irrevocable Bucket Retention Policy). Assessment requirements: CN03.AR01 (bucket must be recoverable after deletion), CN03.AR02 (retention policy must not be modifiable).",
+    "metadata": {
+      "version": "1.0.0",
+      "category": "Storage",
+      "cccControl": "CCC.ObjStor.CN03",
+      "cccTitle": "Prevent Bucket Deletion Through Irrevocable Bucket Retention Policy",
+      "cccFamily": "Data",
+      "cccThreats": ["CCC.Core.TH06"],
+      "cccNote": "Azure does not have a direct equivalent of an irrevocable bucket retention policy. This policy uses container soft-delete as the primary mechanism to ensure containers (buckets) are recoverable. For full CN03 compliance, also deploy: (1) CanNotDelete resource locks on storage accounts, (2) account-level immutability with a Locked policy, and (3) RBAC restrictions preventing lock/policy removal. Resource locks must be managed manually or via ARM/Bicep deployments as Azure Policy cannot directly create them."
+    },
+    "mode": "All",
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "metadata": {
+          "displayName": "Effect",
+          "description": "AuditIfNotExists or Disabled"
+        },
+        "allowedValues": ["AuditIfNotExists", "Disabled"],
+        "defaultValue": "AuditIfNotExists"
+      },
+      "minRetentionDays": {
+        "type": "Integer",
+        "metadata": {
+          "displayName": "Minimum Retention Days",
+          "description": "Minimum number of days containers must be retained after soft-delete"
+        },
+        "defaultValue": 7
+      }
+    },
+    "policyRule": {
+      "if": {
+        "field": "type",
+        "equals": "Microsoft.Storage/storageAccounts/blobServices"
+      },
+      "then": {
+        "effect": "[parameters('effect')]",
+        "details": {
+          "type": "Microsoft.Storage/storageAccounts/blobServices",
+          "name": "default",
+          "existenceCondition": {
+            "allOf": [
+              {
+                "field": "Microsoft.Storage/storageAccounts/blobServices/containerDeleteRetentionPolicy.enabled",
+                "equals": true
+              },
+              {
+                "field": "Microsoft.Storage/storageAccounts/blobServices/containerDeleteRetentionPolicy.days",
+                "greaterOrEquals": "[parameters('minRetentionDays')]"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

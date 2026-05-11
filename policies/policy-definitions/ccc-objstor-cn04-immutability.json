@@ -1,0 +1,60 @@
+{
+  "properties": {
+    "displayName": "CCC.ObjStor.CN04 - Storage accounts must have account-level immutability enabled",
+    "description": "Enforces that storage accounts have version-level immutable storage enabled with a default immutability policy, ensuring all objects receive a retention policy by default. Maps to FINOS CCC control CCC.ObjStor.CN04 (Objects have an Effective Retention Policy by Default). Assessment requirements: CN04.AR01 (objects must receive default retention policy), CN04.AR02 (prevent deletion/modification of objects under active retention).",
+    "metadata": {
+      "version": "1.0.0",
+      "category": "Storage",
+      "cccControl": "CCC.ObjStor.CN04",
+      "cccTitle": "Objects have an Effective Retention Policy by Default",
+      "cccFamily": "Data",
+      "cccThreats": ["CCC.Core.TH06"],
+      "cccNote": "Account-level immutability must be enabled at storage account creation and cannot be enabled on existing accounts. It is not supported on accounts with hierarchical namespace (Azure Data Lake Storage Gen2). The immutabilityPolicy.state should be set to 'Locked' for irrevocable protection (CN03.AR02 alignment), but this is an irreversible action. This policy checks that the feature is enabled and a minimum retention period is configured."
+    },
+    "mode": "Indexed",
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "metadata": {
+          "displayName": "Effect",
+          "description": "Deny or Audit non-compliant resources"
+        },
+        "allowedValues": ["Deny", "Audit", "Disabled"],
+        "defaultValue": "Deny"
+      },
+      "minRetentionDays": {
+        "type": "Integer",
+        "metadata": {
+          "displayName": "Minimum Retention Period (Days)",
+          "description": "Minimum number of days for the default immutability retention period"
+        },
+        "defaultValue": 30
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.Storage/storageAccounts"
+          },
+          {
+            "anyOf": [
+              {
+                "field": "Microsoft.Storage/storageAccounts/immutableStorageWithVersioning.enabled",
+                "notEquals": true
+              },
+              {
+                "field": "Microsoft.Storage/storageAccounts/immutableStorageWithVersioning.immutabilityPolicy.immutabilityPeriodSinceCreationInDays",
+                "less": "[parameters('minRetentionDays')]"
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

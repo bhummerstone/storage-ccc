@@ -1,0 +1,86 @@
+{
+  "properties": {
+    "displayName": "CCC.Core.CN09 - Storage accounts must send diagnostic logs to a protected destination",
+    "description": "Audits that storage account diagnostic settings exist and are configured to send logs to a Log Analytics workspace (for tamper-resistant centralised logging). Maps to FINOS CCC control CCC.Core.CN09 (Ensure Integrity of Access Logs). Assessment requirements: CN09.AR01 (logs must not be accessible from the resource they record), CN09.AR02 (disabling logs must not be possible without disabling the resource).",
+    "metadata": {
+      "version": "1.0.0",
+      "category": "Storage",
+      "cccControl": "CCC.Core.CN09",
+      "cccTitle": "Ensure Integrity of Access Logs",
+      "cccFamily": "Data",
+      "cccThreats": ["CCC.Core.TH04", "CCC.Core.TH07", "CCC.Core.TH09"],
+      "cccNote": "Azure Policy can verify that diagnostic settings exist and target a Log Analytics workspace, but it cannot fully guarantee log immutability. For true tamper-resistance, ensure the target Log Analytics workspace or storage account has: (1) RBAC restricting write/delete access, (2) resource locks preventing deletion, (3) data export to immutable storage if required. This control also requires that the Activity Log is exported at the subscription level."
+    },
+    "mode": "All",
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "metadata": {
+          "displayName": "Effect",
+          "description": "AuditIfNotExists or Disabled"
+        },
+        "allowedValues": ["AuditIfNotExists", "Disabled"],
+        "defaultValue": "AuditIfNotExists"
+      },
+      "logAnalyticsWorkspaceId": {
+        "type": "String",
+        "metadata": {
+          "displayName": "Log Analytics Workspace ID",
+          "description": "Resource ID of the Log Analytics workspace that logs must be sent to. Leave empty to accept any workspace.",
+          "assignPermissions": true
+        },
+        "defaultValue": ""
+      }
+    },
+    "policyRule": {
+      "if": {
+        "field": "type",
+        "equals": "Microsoft.Storage/storageAccounts/blobServices"
+      },
+      "then": {
+        "effect": "[parameters('effect')]",
+        "details": {
+          "type": "Microsoft.Insights/diagnosticSettings",
+          "existenceCondition": {
+            "allOf": [
+              {
+                "field": "Microsoft.Insights/diagnosticSettings/workspaceId",
+                "exists": true
+              },
+              {
+                "anyOf": [
+                  {
+                    "value": "[parameters('logAnalyticsWorkspaceId')]",
+                    "equals": ""
+                  },
+                  {
+                    "field": "Microsoft.Insights/diagnosticSettings/workspaceId",
+                    "equals": "[parameters('logAnalyticsWorkspaceId')]"
+                  }
+                ]
+              },
+              {
+                "count": {
+                  "field": "Microsoft.Insights/diagnosticSettings/logs[*]",
+                  "where": {
+                    "allOf": [
+                      {
+                        "field": "Microsoft.Insights/diagnosticSettings/logs[*].category",
+                        "in": ["StorageRead", "StorageWrite", "StorageDelete"]
+                      },
+                      {
+                        "field": "Microsoft.Insights/diagnosticSettings/logs[*].enabled",
+                        "equals": true
+                      }
+                    ]
+                  }
+                },
+                "greaterOrEquals": 3
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

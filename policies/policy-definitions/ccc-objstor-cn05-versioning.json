@@ -1,0 +1,43 @@
+{
+  "properties": {
+    "displayName": "CCC.ObjStor.CN05 - Storage accounts must have blob versioning enabled",
+    "description": "Audits that blob versioning is enabled on the blob service, enabling recovery of previous versions of objects. Maps to FINOS CCC control CCC.ObjStor.CN05 (Versioning is Enabled for All Objects in the Bucket). Assessment requirements: CN05.AR01 (unique identifier per upload), CN05.AR02 (new identifier on modification), CN05.AR03 (recover previous versions), CN05.AR04 (retain other versions on delete).",
+    "metadata": {
+      "version": "1.0.0",
+      "category": "Storage",
+      "cccControl": "CCC.ObjStor.CN05",
+      "cccTitle": "Versioning is Enabled for All Objects in the Bucket",
+      "cccFamily": "Data",
+      "cccThreats": ["CCC.Core.TH06"]
+    },
+    "mode": "All",
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "metadata": {
+          "displayName": "Effect",
+          "description": "AuditIfNotExists or Disabled"
+        },
+        "allowedValues": ["AuditIfNotExists", "Disabled"],
+        "defaultValue": "AuditIfNotExists"
+      }
+    },
+    "policyRule": {
+      "if": {
+        "field": "type",
+        "equals": "Microsoft.Storage/storageAccounts/blobServices"
+      },
+      "then": {
+        "effect": "[parameters('effect')]",
+        "details": {
+          "type": "Microsoft.Storage/storageAccounts/blobServices",
+          "name": "default",
+          "existenceCondition": {
+            "field": "Microsoft.Storage/storageAccounts/blobServices/isVersioningEnabled",
+            "equals": true
+          }
+        }
+      }
+    }
+  }
+}

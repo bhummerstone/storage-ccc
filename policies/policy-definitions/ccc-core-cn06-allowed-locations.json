@@ -1,0 +1,51 @@
+{
+  "properties": {
+    "displayName": "CCC.Core.CN06 - Storage accounts must be deployed in approved locations only",
+    "description": "Restricts storage account deployments to a defined list of approved Azure regions within the trust perimeter. Maps to FINOS CCC control CCC.Core.CN06 (Restrict Deployments to Trust Perimeter). Assessment requirements: CN06.AR01 (service region must be in approved list), CN06.AR02 (child resource region must be in approved list).",
+    "metadata": {
+      "version": "1.0.0",
+      "category": "Storage",
+      "cccControl": "CCC.Core.CN06",
+      "cccTitle": "Restrict Deployments to Trust Perimeter",
+      "cccFamily": "Data",
+      "cccThreats": ["CCC.Core.TH03"]
+    },
+    "mode": "Indexed",
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "metadata": {
+          "displayName": "Effect",
+          "description": "Deny or Audit non-compliant resources"
+        },
+        "allowedValues": ["Deny", "Audit", "Disabled"],
+        "defaultValue": "Deny"
+      },
+      "allowedLocations": {
+        "type": "Array",
+        "metadata": {
+          "displayName": "Allowed Locations",
+          "description": "List of Azure regions where storage accounts may be deployed (e.g., uksouth, ukwest, northeurope, westeurope)",
+          "strongType": "location"
+        }
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.Storage/storageAccounts"
+          },
+          {
+            "field": "location",
+            "notIn": "[parameters('allowedLocations')]"
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

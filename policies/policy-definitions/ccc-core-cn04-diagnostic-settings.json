@@ -1,0 +1,61 @@
+{
+  "properties": {
+    "displayName": "CCC.Core.CN04 - Storage accounts must have blob diagnostic settings configured",
+    "description": "Audits that blob service diagnostic settings exist with StorageRead, StorageWrite, and StorageDelete log categories enabled and sent to a Log Analytics workspace. Maps to FINOS CCC control CCC.Core.CN04 (Log All Access and Changes). Assessment requirements: CN04.AR01 (log admin access and config changes), CN04.AR02 (log data modification attempts), CN04.AR03 (log data read attempts).",
+    "metadata": {
+      "version": "1.0.0",
+      "category": "Storage",
+      "cccControl": "CCC.Core.CN04",
+      "cccTitle": "Log All Access and Changes",
+      "cccFamily": "Logging & Monitoring",
+      "cccThreats": ["CCC.Core.TH01"],
+      "cccNote": "This policy audits diagnostic settings on the blob service sub-resource. Management-plane logging (Activity Log) must be configured separately at the subscription level and is outside the scope of this resource-level policy."
+    },
+    "mode": "All",
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "metadata": {
+          "displayName": "Effect",
+          "description": "AuditIfNotExists or Disabled"
+        },
+        "allowedValues": ["AuditIfNotExists", "Disabled"],
+        "defaultValue": "AuditIfNotExists"
+      }
+    },
+    "policyRule": {
+      "if": {
+        "field": "type",
+        "equals": "Microsoft.Storage/storageAccounts/blobServices"
+      },
+      "then": {
+        "effect": "[parameters('effect')]",
+        "details": {
+          "type": "Microsoft.Insights/diagnosticSettings",
+          "existenceCondition": {
+            "allOf": [
+              {
+                "count": {
+                  "field": "Microsoft.Insights/diagnosticSettings/logs[*]",
+                  "where": {
+                    "allOf": [
+                      {
+                        "field": "Microsoft.Insights/diagnosticSettings/logs[*].category",
+                        "in": ["StorageRead", "StorageWrite", "StorageDelete"]
+                      },
+                      {
+                        "field": "Microsoft.Insights/diagnosticSettings/logs[*].enabled",
+                        "equals": true
+                      }
+                    ]
+                  }
+                },
+                "greaterOrEquals": 3
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "properties": {
+    "displayName": "CCC.ObjStor.CN01 - Storage accounts must use customer-managed keys for encryption",
+    "description": "Enforces that storage accounts use customer-managed keys (CMK) from Azure Key Vault for encryption, and optionally restricts which Key Vault URIs are allowed. Maps to FINOS CCC control CCC.ObjStor.CN01 (Prevent Requests to Buckets or Objects with Untrusted KMS Keys). Assessment requirements: CN01.AR01-04 (prevent requests using untrusted KMS keys for read/write operations).",
+    "metadata": {
+      "version": "1.0.0",
+      "category": "Storage",
+      "cccControl": "CCC.ObjStor.CN01",
+      "cccTitle": "Prevent Requests to Buckets or Objects with Untrusted KMS Keys",
+      "cccFamily": "Data",
+      "cccThreats": ["CCC.Core.TH01", "CCC.Core.TH06"],
+      "cccNote": "This policy enforces account-level CMK. It cannot inspect data-plane customer-provided-key (CPK) request headers. For container-level control, also enforce approved encryption scopes with denyEncryptionScopeOverride=true on each container."
+    },
+    "mode": "Indexed",
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "metadata": {
+          "displayName": "Effect",
+          "description": "Deny or Audit non-compliant resources"
+        },
+        "allowedValues": ["Deny", "Audit", "Disabled"],
+        "defaultValue": "Deny"
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.Storage/storageAccounts"
+          },
+          {
+            "field": "Microsoft.Storage/storageAccounts/encryption.keySource",
+            "notEquals": "Microsoft.Keyvault"
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

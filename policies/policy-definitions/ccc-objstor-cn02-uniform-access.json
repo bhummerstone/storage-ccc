@@ -1,0 +1,52 @@
+{
+  "properties": {
+    "displayName": "CCC.ObjStor.CN02 - Storage accounts must enforce uniform access via Entra ID only",
+    "description": "Enforces uniform bucket-level access by disabling anonymous public blob access and disabling shared key access, requiring all access to go through Azure RBAC (Entra ID). Maps to FINOS CCC control CCC.ObjStor.CN02 (Enforce Uniform Bucket-level Access to Prevent Inconsistent Permissions). Assessment requirements: CN02.AR01 (uniform permission sets across objects), CN02.AR02 (uniform denial across objects).",
+    "metadata": {
+      "version": "1.0.0",
+      "category": "Storage",
+      "cccControl": "CCC.ObjStor.CN02",
+      "cccTitle": "Enforce Uniform Bucket-level Access to Prevent Inconsistent Permissions",
+      "cccFamily": "IAM",
+      "cccThreats": ["CCC.Core.TH01"],
+      "cccNote": "In Azure, the closest equivalent to GCP's Uniform Bucket-Level Access is disabling shared key access (forcing Entra ID RBAC) and disabling anonymous public blob access. This ensures all access goes through a single, centralized IAM model. Also consider setting defaultToOAuthAuthentication=true for improved portal UX."
+    },
+    "mode": "Indexed",
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "metadata": {
+          "displayName": "Effect",
+          "description": "Deny or Audit non-compliant resources"
+        },
+        "allowedValues": ["Deny", "Audit", "Disabled"],
+        "defaultValue": "Deny"
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.Storage/storageAccounts"
+          },
+          {
+            "anyOf": [
+              {
+                "field": "Microsoft.Storage/storageAccounts/allowBlobPublicAccess",
+                "notEquals": false
+              },
+              {
+                "field": "Microsoft.Storage/storageAccounts/allowSharedKeyAccess",
+                "notEquals": false
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}
